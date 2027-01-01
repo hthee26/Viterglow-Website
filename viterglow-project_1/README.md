@@ -6,6 +6,7 @@
 public/
   index.html          the storefront (what customers see)
   order-success.html  where DOKU sends customers back; checks the payment first
+  kebijakan.html      shipping, payment and privacy information
   order-failed.html   spare page, not linked from checkout
   img/                product photos
 api/
@@ -84,6 +85,9 @@ three more times over 12 hours; you can also resend it from the dashboard under
 4. Place one small real order and confirm the Sheet row says `PAID`
 
 ## Connecting your domain
+Also update `SITE_URL` in Vercel and the three `viterglow-website.vercel.app`
+addresses near the top of `public/index.html`.
+
 Once you've bought a domain: Vercel project → **Settings → Domains** →
 add your domain → Vercel shows you exactly which DNS record to add at your
 registrar (usually one A record or CNAME). Takes a few minutes to a few

@@ -5,13 +5,13 @@ is confirmed, its row changes from `PENDING` to `PAID`. Only ship rows marked
 `PAID` or `COD - NEW`. Payments made in DOKU's test mode say `TEST - DO NOT SHIP`.
 
 1. Create a Google Sheet with this header row:
-   `Order ID | Status | Method | Boxes | Amount | Name | Phone | Email | Address | City | Province | Postcode | Note | Created | Paid at`
+   `Order ID | Status | Method | Boxes | Amount | Name | Phone | Email | Address | City | Province | Postcode | Note | Created | Paid at | Source`
 
 2. Go to **Extensions → Apps Script** and replace the code with:
 
    ```javascript
    const COLS = ['externalId','status','method','boxes','amount','name','phone','email',
-                 'address','city','province','zip','note','createdAt','paidAt'];
+                 'address','city','province','zip','note','createdAt','paidAt','source'];
 
    function doPost(e) {
      const lock = LockService.getScriptLock();

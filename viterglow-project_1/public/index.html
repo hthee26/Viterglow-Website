@@ -6,15 +6,30 @@
 <title>Viterglow: suplemen kulit dengan Astaxanthin, Glutathione &amp; Vitamin E</title>
 <meta name="description" content="Satu kapsul sehari dengan astaxanthin 4 mg, L-glutathione 300 mg, dan vitamin E 10 IU. Membantu memelihara kesehatan kulit. BPOM SD 243 013 421, halal, 30 kapsul.">
 <meta name="theme-color" content="#FFF9FB">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<!-- Change these three addresses when the site gets its own domain. -->
+<link rel="canonical" href="https://viterglow-website.vercel.app/">
+<meta property="og:url" content="https://viterglow-website.vercel.app/">
+<meta property="og:image" content="https://viterglow-website.vercel.app/img/share.jpg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Viterglow">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Viterglow: satu kapsul sehari untuk kulit sehat">
+<meta property="og:description" content="Astaxanthin, L-glutathione, dan vitamin E. BPOM SD 243 013 421, halal. Rp300.000 per kotak, gratis ongkir mulai 2 kotak.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
 <style>
+/* Stand-ins sized like the web fonts, so nothing moves when those arrive. */
+@font-face{font-family:'Jost-wait';src:local('Arial'),local('Roboto'),local('Liberation Sans');size-adjust:95.3%;ascent-override:112%;descent-override:39%;line-gap-override:0%}
+@font-face{font-family:'Sans-wait';src:local('Arial'),local('Roboto'),local('Liberation Sans');size-adjust:101.6%;ascent-override:95.5%;descent-override:24.6%;line-gap-override:0%}
 /* ═══════════════ TOKENS ═══════════════ */
 :root{
   /* brand, sampled from the packaging */
   --blush:#FFEBF4; --blush-2:#FFF4F8; --blush-3:#FFF9FB;
-  --rose:#FF7089; --rose-deep:#D5354F; --rose-soft:#FFC2D0;
+  --rose:#FF7089; --rose-deep:#C72C46; --rose-soft:#FFC2D0;
   --ink:#4A1F2C; --ink-2:#7A5260; --ink-3:#B694A4;
   /* dark tier — the contrast the old build was missing */
   --plum:#2A0F1B; --plum-2:#3B1628; --plum-3:#4E1E35;
@@ -36,7 +51,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--paper);color:var(--ink);
-  font-family:'Instrument Sans',system-ui,sans-serif;font-size:16.5px;line-height:1.7;
+  font-family:'Instrument Sans','Sans-wait',system-ui,sans-serif;font-size:16.5px;line-height:1.7;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 img{display:block;max-width:100%;height:auto}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
@@ -48,22 +63,22 @@ input,textarea{font:inherit;color:inherit}
 /* ═══════════════ TYPE SYSTEM ═══════════════
    Hero + key moments: uppercase, wide-tracked — lifted from the box.
    Section headings: sentence case, tighter — so hierarchy actually reads.  */
-.d-xl{font-family:'Jost',sans-serif;font-weight:300;text-transform:uppercase;
+.d-xl{font-family:'Jost','Jost-wait',sans-serif;font-weight:300;text-transform:uppercase;
   letter-spacing:.045em;line-height:1.0;font-size:clamp(2.6rem,6.4vw,5.1rem)}
-.d-l{font-family:'Jost',sans-serif;font-weight:300;letter-spacing:-.005em;
+.d-l{font-family:'Jost','Jost-wait',sans-serif;font-weight:300;letter-spacing:-.005em;
   line-height:1.12;font-size:clamp(2rem,4.3vw,3.3rem)}
-.d-m{font-family:'Jost',sans-serif;font-weight:400;letter-spacing:.01em;
+.d-m{font-family:'Jost','Jost-wait',sans-serif;font-weight:400;letter-spacing:.01em;
   line-height:1.2;font-size:clamp(1.5rem,2.6vw,2rem)}
-.eyebrow{font-family:'Jost',sans-serif;font-weight:500;font-size:11px;
+.eyebrow{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:11px;
   text-transform:uppercase;letter-spacing:.26em;color:var(--rose-deep)}
 .eyebrow.on-dark{color:var(--rose-soft)}
 .lede{color:var(--ink-2);max-width:50ch;font-size:1.03rem}
 
 .mark{display:inline-flex;flex-direction:column;line-height:1;position:relative}
 .mark .kr{font-family:'Noto Sans KR',sans-serif;font-size:9px;font-weight:500;
-  letter-spacing:.16em;align-self:flex-end;margin-bottom:2px;opacity:.9}
-.mark .wm{font-family:'Jost',sans-serif;font-weight:700;font-size:30px;letter-spacing:-.025em}
-.mark .gl{font-family:'Jost',sans-serif;font-weight:600;font-size:14px;
+  letter-spacing:.16em;align-self:flex-end;margin-bottom:2px}
+.mark .wm{font-family:'Jost','Jost-wait',sans-serif;font-weight:700;font-size:30px;letter-spacing:-.025em}
+.mark .gl{font-family:'Jost','Jost-wait',sans-serif;font-weight:600;font-size:14px;
   align-self:flex-end;margin-top:-4px}
 
 .wrap{position:relative;z-index:1}
@@ -88,7 +103,7 @@ input,textarea{font:inherit;color:inherit}
   box-shadow:var(--sh-1);transition:.3s var(--e)}
 .cart-btn:hover{border-color:var(--rose);box-shadow:var(--sh-2);transform:translateY(-1px)}
 .cart-n{min-width:21px;height:21px;border-radius:100px;background:var(--rose-deep);color:#fff;
-  font-family:'Jost',sans-serif;font-size:12px;display:grid;place-items:center;padding:0 5px}
+  font-family:'Jost','Jost-wait',sans-serif;font-size:12px;display:grid;place-items:center;padding:0 5px}
 .cart-n.pop{animation:pop .45s var(--e)}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.55)}100%{transform:scale(1)}}
 
@@ -118,11 +133,11 @@ input,textarea{font:inherit;color:inherit}
 .hero-shot img{width:100%;max-width:540px;transform:rotate(-5deg);
   filter:drop-shadow(0 26px 26px rgba(160,50,80,.24))}
 .hero-buy{grid-area:buy;align-self:start}
-.hero h1{font-family:'Jost',sans-serif;font-weight:400;font-size:clamp(2.25rem,4.9vw,4.1rem);
+.hero h1{font-family:'Jost','Jost-wait',sans-serif;font-weight:400;font-size:clamp(2.25rem,4.9vw,4.1rem);
   line-height:1.06;letter-spacing:-.02em;margin-bottom:1rem;text-wrap:balance}
 .hero h1 .u{color:var(--rose-deep)}
 .price-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .7rem;margin-top:1.6rem}
-.price{font-family:'Jost',sans-serif;font-weight:500;font-size:2.2rem;line-height:1.2;letter-spacing:-.015em}
+.price{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:2.2rem;line-height:1.2;letter-spacing:-.015em}
 .price-u{font-size:.92rem;color:var(--ink-2)}
 .deal{border:1.5px dashed var(--rose);border-radius:12px;padding:.65rem .95rem;margin:.7rem 0 1rem;
   font-size:.93rem;line-height:1.5;color:var(--ink-2);max-width:440px}
@@ -160,11 +175,11 @@ input,textarea{font:inherit;color:inherit}
 .panel .strip{background:var(--rose);color:#fff;padding:1.1rem 2.2rem;
   display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .panel .strip .mark{color:#fff}
-.panel .strip small{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.13em}
+.panel .strip small{font-family:'Jost','Jost-wait',sans-serif;font-size:11px;letter-spacing:.13em}
 
 .acts{display:flex;flex-direction:column}
 .act{width:100%;text-align:left;display:flex;align-items:baseline;gap:.7rem;padding:1.1rem 0;
-  border-bottom:1px solid var(--line-dark);font-family:'Jost',sans-serif;
+  border-bottom:1px solid var(--line-dark);font-family:'Jost','Jost-wait',sans-serif;
   color:var(--on-dark-2);transition:color .3s var(--e)}
 .act:first-child{padding-top:0}
 .act .nm{font-size:.99rem;letter-spacing:.03em;text-transform:uppercase}
@@ -176,14 +191,14 @@ input,textarea{font:inherit;color:inherit}
 
 .detail{background:rgba(255,235,244,.05);border:1px solid var(--line-dark);border-radius:22px;
   padding:2.2rem;display:flex;flex-direction:column;backdrop-filter:blur(6px)}
-.detail h3{font-family:'Jost',sans-serif;font-weight:300;font-size:1.85rem;
+.detail h3{font-family:'Jost','Jost-wait',sans-serif;font-weight:300;font-size:1.85rem;
   letter-spacing:.01em;margin:.7rem 0 1rem;color:var(--on-dark)}
 .detail p{color:var(--on-dark-2);margin-bottom:1.5rem;font-size:.95rem}
 .swap{animation:fade .5s var(--e)}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .chip{margin-top:auto;display:inline-flex;gap:.6rem;align-self:flex-start;
   background:rgba(255,112,137,.16);border:1px solid rgba(255,112,137,.3);
-  border-radius:100px;padding:.55rem 1.2rem;font-family:'Jost',sans-serif;font-size:.85rem;
+  border-radius:100px;padding:.55rem 1.2rem;font-family:'Jost','Jost-wait',sans-serif;font-size:.85rem;
   letter-spacing:.09em;text-transform:uppercase;color:var(--on-dark)}
 .chip b{font-weight:500;color:var(--rose-soft)}
 
@@ -197,14 +212,14 @@ input,textarea{font:inherit;color:inherit}
 .card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
   background:var(--rose);transform:scaleY(0);transform-origin:top;transition:transform .5s var(--e)}
 .card:hover::before{transform:scaleY(1)}
-.card h3{font-family:'Jost',sans-serif;font-weight:500;font-size:1.02rem;text-transform:uppercase;
+.card h3{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:1.02rem;text-transform:uppercase;
   letter-spacing:.07em;margin-bottom:.75rem}
 .card p{color:var(--ink-2);font-size:.93rem}
-.card .n{font-family:'Jost',sans-serif;font-weight:300;font-size:2.6rem;
+.card .n{font-family:'Jost','Jost-wait',sans-serif;font-weight:300;font-size:2.6rem;
   color:var(--rose-soft);line-height:1;margin-bottom:.8rem}
-.card .k{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.16em;
+.card .k{font-family:'Jost','Jost-wait',sans-serif;font-size:11px;letter-spacing:.16em;
   text-transform:uppercase;color:var(--rose-deep);margin-bottom:.5rem}
-.card .v{font-family:'Jost',sans-serif;font-weight:400;font-size:1.28rem;
+.card .v{font-family:'Jost','Jost-wait',sans-serif;font-weight:400;font-size:1.28rem;
   margin-bottom:.6rem;line-height:1.2}
 
 /* fit two-up */
@@ -212,11 +227,11 @@ input,textarea{font:inherit;color:inherit}
 .fitc{border-radius:22px;padding:2.2rem;border:1px solid var(--line-2)}
 .fitc.y{background:var(--blush);border-color:var(--line)}
 .fitc.n{background:var(--white)}
-.fitc h3{font-family:'Jost',sans-serif;font-weight:500;font-size:1.02rem;text-transform:uppercase;
+.fitc h3{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:1.02rem;text-transform:uppercase;
   letter-spacing:.08em;margin-bottom:1.2rem;color:var(--rose-deep)}
 .fitc ul{list-style:none;display:flex;flex-direction:column;gap:.8rem}
 .fitc li{display:flex;gap:.8rem;font-size:.93rem;color:var(--ink-2);line-height:1.6}
-.fitc li::before{flex:none;margin-top:.05em;font-family:'Jost',sans-serif;font-weight:500}
+.fitc li::before{flex:none;margin-top:.05em;font-family:'Jost','Jost-wait',sans-serif;font-weight:500}
 .fitc.y li::before{content:'✓';color:var(--rose-deep)}
 .fitc.n li::before{content:'—';color:var(--ink-3)}
 
@@ -234,7 +249,7 @@ input,textarea{font:inherit;color:inherit}
 .thumb:hover img{transform:scale(1.07)}
 .thumb[aria-current=true]{border-color:var(--rose-deep);box-shadow:0 0 0 2px rgba(252,86,101,.16)}
 .gal-cap{margin-top:1.5rem;color:var(--ink-2);font-size:.93rem;min-height:3.6em}
-.gal-cap strong{display:block;font-family:'Jost',sans-serif;font-weight:500;font-size:1.03rem;
+.gal-cap strong{display:block;font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:1.03rem;
   text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin-bottom:.35rem}
 
 /* ═══════════════ PAKET ═══════════════ */
@@ -249,20 +264,20 @@ input,textarea{font:inherit;color:inherit}
 .stack{height:130px;position:relative}
 .stack img{position:absolute;left:50%;bottom:calc(var(--i)*26px);width:150px;transform:translateX(-50%);
   filter:drop-shadow(0 4px 6px rgba(74,31,44,.16))}
-.pack-n{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-family:'Jost',sans-serif;font-weight:500;font-size:1.15rem}
+.pack-n{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:1.15rem}
 .tag{background:var(--rose-deep);color:#fff;border-radius:6px;padding:.12rem .55rem;font-size:.78rem;font-weight:500}
-.pack-p{font-family:'Jost',sans-serif;font-size:1.75rem;line-height:1.25;margin-top:.2rem}
+.pack-p{font-family:'Jost','Jost-wait',sans-serif;font-size:1.75rem;line-height:1.25;margin-top:.2rem}
 .pack-d{font-size:.88rem;color:var(--ink-2);line-height:1.55}
 .pack-s{font-size:.88rem;font-weight:600;color:var(--rose-deep);margin-top:.5rem;line-height:1.5}
 .order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem;align-items:center;
   margin-top:1rem;background:var(--blush);border-radius:20px;padding:1.6rem 1.8rem}
 .order-sum>div{display:flex;justify-content:space-between;font-size:.93rem;color:var(--ink-2);padding:.2rem 0}
 .order-sum b{font-weight:500;color:var(--ink)}
-.order-sum .t{font-family:'Jost',sans-serif;font-size:1.3rem;color:var(--ink);padding-top:.5rem}
+.order-sum .t{font-family:'Jost','Jost-wait',sans-serif;font-size:1.3rem;color:var(--ink);padding-top:.5rem}
 .order .btn{width:100%}
 .order-n{text-align:center;font-size:.84rem;color:var(--ink-2);margin-top:.7rem}
 .ask{text-align:center;font-size:.92rem;color:var(--ink-2);margin-top:1.3rem}
-.ask a,.ids a{color:var(--rose-deep);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.ask a,.ids a,.ckfine a{color:var(--rose-deep);text-decoration:underline;text-underline-offset:3px;font-weight:500}
 
 /* ═══════════════ CARA, CEK, PENUTUP ═══════════════ */
 .habit,.verify{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4rem;align-items:center}
@@ -270,11 +285,11 @@ input,textarea{font:inherit;color:inherit}
 .habit-pic img,.verify-pic img{width:100%;aspect-ratio:1/.9;object-fit:cover}
 .how,.ids{margin-top:1.8rem}
 .how>div,.ids>div{padding:1.05rem 0;border-top:1px solid var(--line)}
-.how dt{font-family:'Jost',sans-serif;font-weight:500;font-size:1.1rem}
+.how dt{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:1.1rem}
 .how dd{color:var(--ink-2);font-size:.95rem}
 .ids dt{font-size:.86rem;color:var(--ink-2)}
-.ids dd{font-family:'Jost',sans-serif;font-size:1.12rem;display:flex;flex-wrap:wrap;gap:.1rem .9rem;align-items:baseline;overflow-wrap:anywhere}
-.ids a{font-family:'Instrument Sans',sans-serif;font-size:.88rem}
+.ids dd{font-family:'Jost','Jost-wait',sans-serif;font-size:1.12rem;display:flex;flex-wrap:wrap;gap:.1rem .9rem;align-items:baseline;overflow-wrap:anywhere}
+.ids a{font-family:'Instrument Sans','Sans-wait',sans-serif;font-size:.88rem}
 .verify .lede{margin-top:1rem}
 .close{width:var(--shell);margin:0 auto 5rem;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);
   align-items:center;background:var(--blush);border-radius:28px;overflow:hidden}
@@ -287,7 +302,7 @@ input,textarea{font:inherit;color:inherit}
 .faq{max-width:840px}
 details{border-bottom:1px solid var(--line-2)}
 summary{list-style:none;cursor:pointer;padding:1.55rem 0;display:flex;align-items:center;gap:1.5rem;
-  font-family:'Jost',sans-serif;font-size:1.07rem;letter-spacing:.01em;transition:color .25s}
+  font-family:'Jost','Jost-wait',sans-serif;font-size:1.07rem;letter-spacing:.01em;transition:color .25s}
 summary:hover{color:var(--rose-deep)}
 summary::-webkit-details-marker{display:none}
 summary::after{content:'';margin-left:auto;width:11px;height:11px;flex:none;
@@ -304,7 +319,7 @@ details p{color:var(--ink-2);padding:0 0 1.55rem;max-width:66ch;font-size:.95rem
 .flinks{display:flex;gap:2.4rem;flex-wrap:wrap;font-size:.89rem;color:var(--ink-2)}
 .flinks a:hover{color:var(--rose-deep)}
 .disc{width:var(--shell);margin:2.8rem auto 0;padding-top:1.6rem;border-top:1px solid var(--line-2);
-  font-size:11.5px;color:var(--ink-2);opacity:.8;line-height:1.8}
+  font-size:11.5px;color:var(--ink-2);line-height:1.8}
 
 /* ═══════════════ STICKY BAR ═══════════════ */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--white);
@@ -317,10 +332,10 @@ body.checkout .bar{display:none}
 .bar .im{width:46px;height:46px;border-radius:11px;background:var(--blush);flex:none;
   display:grid;place-items:center;padding:4px}
 .bar .im img{max-width:100%;max-height:100%;width:auto}
-.bar .nm{font-family:'Jost',sans-serif;font-weight:500;font-size:.92rem;
+.bar .nm{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:.92rem;
   text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 .bar .sb{font-size:.76rem;color:var(--ink-2)}
-.bar .pr{font-family:'Jost',sans-serif;font-size:1.15rem;margin-left:auto;white-space:nowrap}
+.bar .pr{font-family:'Jost','Jost-wait',sans-serif;font-size:1.15rem;margin-left:auto;white-space:nowrap}
 .bar .btn{padding:.78rem 1.7rem;white-space:nowrap;margin-left:auto}
 
 /* ═══════════════ CART DRAWER ═══════════════ */
@@ -332,41 +347,41 @@ body.checkout .bar{display:none}
   visibility:hidden}
 .drawer.open{transform:none;visibility:visible;box-shadow:-24px 0 70px -24px rgba(42,15,27,.35)}
 .dtop{display:flex;align-items:center;gap:1rem;padding:1.6rem;border-bottom:1px solid var(--line-2)}
-.dtop h2{font-family:'Jost',sans-serif;font-weight:400;font-size:1.12rem;
+.dtop h2{font-family:'Jost','Jost-wait',sans-serif;font-weight:400;font-size:1.12rem;
   text-transform:uppercase;letter-spacing:.11em}
 .x{margin-left:auto;font-size:1.6rem;line-height:1;color:var(--ink-2);padding:.15rem .5rem;
   transition:.2s}
 .x:hover{color:var(--rose-deep);transform:rotate(90deg)}
 .dbody{flex:1;overflow-y:auto;padding:1.6rem}
 .empty{text-align:center;padding:3.5rem 1rem;color:var(--ink-2)}
-.empty .b{font-family:'Jost',sans-serif;font-size:1.2rem;text-transform:uppercase;
+.empty .b{font-family:'Jost','Jost-wait',sans-serif;font-size:1.2rem;text-transform:uppercase;
   letter-spacing:.1em;color:var(--ink);margin-bottom:.5rem}
 .li{display:flex;gap:1rem;padding:1.2rem 0;border-bottom:1px solid var(--line-2)}
 .li-t{width:70px;height:70px;border-radius:13px;flex:none;background:var(--blush);
   display:grid;place-items:center;padding:6px}
 .li-t img{max-width:100%;max-height:100%;width:auto}
 .li-b{flex:1;min-width:0}
-.li-n{font-family:'Jost',sans-serif;font-weight:500;font-size:.95rem;
+.li-n{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:.95rem;
   text-transform:uppercase;letter-spacing:.05em}
 .li-s{font-size:.78rem;color:var(--ink-2);margin-top:.15rem}
 .li-c{display:flex;align-items:center;gap:.9rem;margin-top:.75rem}
 .qty{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:100px;overflow:hidden}
 .qty button{width:30px;height:30px;color:var(--ink-2);transition:.2s}
 .qty button:hover{background:var(--blush);color:var(--rose-deep)}
-.qty span{font-family:'Jost',sans-serif;font-size:13px;min-width:24px;text-align:center}
+.qty span{font-family:'Jost','Jost-wait',sans-serif;font-size:13px;min-width:24px;text-align:center}
 .rm{font-size:12px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 .rm:hover{color:var(--rose-deep)}
-.li-p{font-family:'Jost',sans-serif;font-size:.93rem;margin-left:auto;white-space:nowrap}
+.li-p{font-family:'Jost','Jost-wait',sans-serif;font-size:.93rem;margin-left:auto;white-space:nowrap}
 .dfoot{padding:1.6rem;border-top:1px solid var(--line-2);background:var(--blush-2)}
 .sum{display:flex;justify-content:space-between;font-size:.9rem;color:var(--ink-2);padding:.34rem 0}
-.sum.tot{font-family:'Jost',sans-serif;font-size:1.16rem;color:var(--ink);
+.sum.tot{font-family:'Jost','Jost-wait',sans-serif;font-size:1.16rem;color:var(--ink);
   padding-top:.9rem;margin-top:.5rem;border-top:1px solid var(--line-2)}
 .sum.sv{color:var(--rose-deep)}
 .dfoot .btn{width:100%;margin-top:1.1rem}
 .nudge{background:var(--blush);border-radius:12px;padding:.75rem .9rem;margin-bottom:.9rem;
-  font-family:'Jost',sans-serif;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
+  font-family:'Jost','Jost-wait',sans-serif;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
   color:var(--rose-deep);text-align:center}
-.shipn{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+.shipn{font-family:'Jost','Jost-wait',sans-serif;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
   color:var(--rose-deep);text-align:center;margin-top:.9rem}
 
 /* ═══════════════ CHECKOUT ═══════════════ */
@@ -381,10 +396,10 @@ body.checkout #checkout{display:block}
 .ckback:hover{color:var(--rose-deep)}
 .ckg{width:var(--shell);margin:0 auto;padding:3.5rem 0 6rem;
   display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:3.5rem;align-items:start}
-.ckg h1{font-family:'Jost',sans-serif;font-weight:300;font-size:2.2rem;
+.ckg h1{font-family:'Jost','Jost-wait',sans-serif;font-weight:300;font-size:2.2rem;
   text-transform:uppercase;letter-spacing:.06em;margin-bottom:2.2rem}
 fieldset{border:none;margin-bottom:2.4rem}
-legend{font-family:'Jost',sans-serif;font-weight:500;font-size:11px;letter-spacing:.17em;
+legend{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:11px;letter-spacing:.17em;
   text-transform:uppercase;color:var(--rose-deep);margin-bottom:1.2rem}
 .f{margin-bottom:1.05rem}
 .f label{display:block;font-size:.8rem;color:var(--ink-2);margin-bottom:.42rem}
@@ -409,7 +424,7 @@ legend{font-family:'Jost',sans-serif;font-weight:500;font-size:11px;letter-spaci
 .ckside{background:linear-gradient(165deg,var(--blush-2),var(--white));
   border:1px solid var(--line);border-radius:22px;padding:2.2rem;position:sticky;top:100px;
   box-shadow:var(--sh-2)}
-.ckside h2{font-family:'Jost',sans-serif;font-weight:500;font-size:11px;letter-spacing:.17em;
+.ckside h2{font-family:'Jost','Jost-wait',sans-serif;font-weight:500;font-size:11px;letter-spacing:.17em;
   text-transform:uppercase;color:var(--rose-deep);margin-bottom:1.3rem}
 .cki{display:flex;gap:.9rem;align-items:center;padding:.7rem 0}
 .cki .t{width:54px;height:54px;border-radius:11px;background:var(--white);flex:none;
@@ -417,20 +432,20 @@ legend{font-family:'Jost',sans-serif;font-weight:500;font-size:11px;letter-spaci
 .cki .t img{max-width:100%;max-height:100%;width:auto}
 .cki .n{flex:1;font-size:.89rem}
 .cki .n small{display:block;color:var(--ink-2);font-size:.76rem}
-.cki .p{font-family:'Jost',sans-serif;font-size:.89rem;white-space:nowrap}
+.cki .p{font-family:'Jost','Jost-wait',sans-serif;font-size:.89rem;white-space:nowrap}
 .ckside .btn{width:100%;margin-top:1.5rem}
 .ckfine{font-size:.77rem;color:var(--ink-2);margin-top:1rem;text-align:center;line-height:1.6}
 .done{width:min(560px,92vw);margin:0 auto;padding:5.5rem 0;text-align:center}
 .done .tk{width:72px;height:72px;border-radius:50%;background:var(--rose-deep);color:#fff;
   display:grid;place-items:center;font-size:1.9rem;margin:0 auto 1.8rem;
   box-shadow:0 14px 36px -12px rgba(252,86,101,.8);animation:pop .6s var(--e)}
-.done h1{font-family:'Jost',sans-serif;font-weight:300;font-size:2.2rem;text-transform:uppercase;
+.done h1{font-family:'Jost','Jost-wait',sans-serif;font-weight:300;font-size:2.2rem;text-transform:uppercase;
   letter-spacing:.06em;margin-bottom:.9rem}
 .done>p{color:var(--ink-2);margin-bottom:2.2rem}
 .done .ord{background:var(--blush);border-radius:18px;padding:1.6rem;text-align:left;margin-bottom:2.2rem}
 .done .ord .ord-r{display:flex;justify-content:space-between;padding:.42rem 0;font-size:.9rem}
 .done .ord .ord-r span:first-child{color:var(--ink-2)}
-.done .ord .ord-r b{font-family:'Jost',sans-serif;font-weight:500}
+.done .ord .ord-r b{font-family:'Jost','Jost-wait',sans-serif;font-weight:500}
 
 /* ═══════════════ REVEAL ═══════════════ */
 .r{opacity:0;transform:translateY(30px);
@@ -441,6 +456,7 @@ legend{font-family:'Jost',sans-serif;font-weight:500;font-size:11px;letter-spaci
 
 /* ═══════════════ RESPONSIVE ═══════════════ */
 .sec.flush{padding-top:0}
+.sec.first{padding-top:1rem}
 .panel-t{font-size:.9rem;color:var(--on-dark-2);margin-bottom:1.3rem}
 section[id]{scroll-margin-top:74px}
 @media (max-width:1080px){
@@ -465,6 +481,7 @@ section[id]{scroll-margin-top:74px}
 }
 @media (max-width:700px){
   .sec{padding:4rem 0}
+  .sec.first{padding-top:0}
   .dark{padding:4rem 0}
   .head{margin-bottom:2rem}
   .fmla{margin-top:0;gap:1rem}
@@ -511,7 +528,7 @@ section[id]{scroll-margin-top:74px}
     <a href="#top" aria-label="Viterglow, ke atas"><span class="mark">
       <span class="kr" lang="ko">비터 글로우</span><span class="wm">viter</span><span class="gl">glow</span></span></a>
     <div class="nav-links">
-      <a href="#isi">Isi kapsul</a><a href="#paket">Paket</a>
+      <a href="#paket">Paket</a><a href="#isi">Isi kapsul</a>
       <a href="#cek">Cek keaslian</a><a href="#faq">Tanya jawab</a>
     </div>
     <button class="cart-btn" id="openCart">Keranjang <span class="cart-n" id="cartN">0</span></button>
@@ -529,7 +546,7 @@ section[id]{scroll-margin-top:74px}
   </div>
   <div class="hero-buy">
     <p class="price-row"><span class="price" id="heroPrice">Rp300.000</span><span class="price-u">per kotak, untuk 30 hari</span></p>
-    <p class="deal" id="heroDeal"></p>
+    <p class="deal" id="heroDeal"><b>Paket 3 kotak Rp810.000.</b> Hemat Rp90.000 dan gratis ongkir.</p>
     <a href="#paket" class="btn btn-primary"><span>Pilih paket</span></a>
     <ul class="trust">
       <li><b>BPOM</b> SD 243 013 421</li>
@@ -538,6 +555,28 @@ section[id]{scroll-margin-top:74px}
     </ul>
   </div>
 </header>
+
+<!-- ══ PAKET ══ -->
+<section class="sec first" id="paket">
+  <div class="head r">
+    <h2 class="d-l">Pilih paketmu.</h2>
+    <p class="lede">Satu kotak cukup untuk 30 hari. Makin banyak kotak, makin hemat per harinya.</p>
+  </div>
+  <div class="packs r" id="packs" role="radiogroup" aria-label="Pilih paket"></div>
+  <div class="order r">
+    <div class="order-sum">
+      <div><span id="oName"></span><b id="oSub"></b></div>
+      <div><span>Ongkir</span><b id="oShip"></b></div>
+      <div class="t"><span>Total</span><b id="oTotal"></b></div>
+    </div>
+    <div>
+      <button class="btn btn-primary" id="buyNow"><span id="buyLabel">Beli sekarang</span></button>
+      <p class="order-n">Transfer bank, QRIS, e-wallet, atau bayar di tempat (COD).</p>
+    </div>
+  </div>
+  <p class="ask">Lebih suka belanja di Shopee? <a href="https://shopee.co.id/viterglow_id" target="_blank" rel="noopener" data-shopee>Buka Viterglow di Shopee</a></p>
+  <p class="ask" id="ask" hidden></p>
+</section>
 
 <!-- ══ ISI KAPSUL ══ -->
 <section class="dark" id="isi">
@@ -569,30 +608,8 @@ section[id]{scroll-margin-top:74px}
   </div>
 </section>
 
-<!-- ══ PAKET ══ -->
-<section class="sec" id="paket">
-  <div class="head r">
-    <h2 class="d-l">Pilih paketmu.</h2>
-    <p class="lede">Satu kotak cukup untuk 30 hari. Makin banyak kotak, makin hemat per harinya.</p>
-  </div>
-  <div class="packs r" id="packs" role="radiogroup" aria-label="Pilih paket"></div>
-  <div class="order r">
-    <div class="order-sum">
-      <div><span id="oName"></span><b id="oSub"></b></div>
-      <div><span>Ongkir</span><b id="oShip"></b></div>
-      <div class="t"><span>Total</span><b id="oTotal"></b></div>
-    </div>
-    <div>
-      <button class="btn btn-primary" id="buyNow"><span id="buyLabel">Beli sekarang</span></button>
-      <p class="order-n">Transfer bank, QRIS, e-wallet, atau bayar di tempat (COD).</p>
-    </div>
-  </div>
-  <p class="ask">Lebih suka belanja di Shopee? <a href="https://shopee.co.id/viterglow_id" target="_blank" rel="noopener" data-shopee>Buka Viterglow di Shopee</a></p>
-  <p class="ask" id="ask" hidden></p>
-</section>
-
 <!-- ══ CARA MINUM ══ -->
-<section class="sec flush" id="cara">
+<section class="sec" id="cara">
   <div class="habit">
     <div class="habit-pic ri"><img src="img/strip.webp" alt="Memegang strip kapsul Viterglow" width="512" height="512" loading="lazy"></div>
     <div class="r">
@@ -683,9 +700,10 @@ section[id]{scroll-margin-top:74px}
   <div class="foot-in">
     <span class="mark"><span class="kr" lang="ko">비터 글로우</span><span class="wm">viter</span><span class="gl">glow</span></span>
     <div class="flinks">
-      <a href="#isi">Isi kapsul</a><a href="#paket">Paket</a><a href="#cek">Cek keaslian</a><a href="#faq">Tanya jawab</a>
+      <a href="#paket">Paket</a><a href="#isi">Isi kapsul</a><a href="#cek">Cek keaslian</a><a href="#faq">Tanya jawab</a>
       <a href="https://www.instagram.com/viterglow/" target="_blank" rel="noopener">Instagram</a>
       <a href="https://shopee.co.id/viterglow_id" target="_blank" rel="noopener" data-shopee>Shopee</a>
+      <a href="kebijakan.html">Pengiriman &amp; privasi</a>
       <a href="#" id="footContact" hidden>Hubungi kami</a>
     </div>
   </div>
@@ -757,7 +775,7 @@ const CAPS_PER_DAY = 1;          // set to 2 if the dose is two capsules a day
 const SHIP = 25000;
 const FREE_SHIP_FROM = 550000;   // two discounted boxes (Rp570.000) still qualify
 
-// Volume discount. MUST stay identical to the table in api/create-invoice.js
+// Volume discount. MUST stay identical to the table in api/_lib.js
 // or the customer sees one price and gets charged another.
 const DISCOUNTS = {1:0, 2:0.05, 3:0.10, 4:0.15, 5:0.18, 6:0.20};
 const MAX_TIER = 6;
@@ -777,6 +795,23 @@ const $ = s => document.querySelector(s);
 
 /* ═══════ STATE ═══════ */
 let cart = [], ckView = 'form', lastFocus = null;
+// Kept in this tab only, so a refresh doesn't lose the order.
+const store = {
+  get(k){ try{ return JSON.parse(sessionStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ v==null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const savedQty = Math.min(50, parseInt(store.get('vg_qty'),10) || 0);
+if(savedQty>0) cart = [{...PRODUCT, qty:savedQty}];
+
+// Which ad or site brought this visitor. The newest ad click wins.
+(function(){
+  const q = new URLSearchParams(location.search);
+  const utm = ['utm_source','utm_medium','utm_campaign','utm_content'].map(k=>q.get(k)).filter(Boolean).join(' / ');
+  let from = '';
+  try{ if(document.referrer && new URL(document.referrer).host !== location.host) from = new URL(document.referrer).host; }catch(e){}
+  const now = utm || (q.get('fbclid') ? 'meta (fbclid)' : '');
+  if(now || (from && !store.get('vg_from'))) store.set('vg_from', (now || from).slice(0,200));
+})();
 const count = () => cart.reduce((n,i)=>n+i.qty,0);
 const subtotal = () => lineTotal(count());
 const shipping = () => (cart.length===0 || subtotal()>=FREE_SHIP_FROM) ? 0 : SHIP;
@@ -864,6 +899,7 @@ function closeCart(){
 }
 
 function renderCart(){
+  store.set('vg_qty', count() || null);
   $('#cartN').textContent = count();
   const body=$('#dBody'), foot=$('#dFoot');
   if(cart.length===0){
@@ -907,13 +943,24 @@ function renderCart(){
 }
 
 /* ═══════ CHECKOUT ═══════ */
-function goCheckout(){
-  if(cart.length===0) return;
+function showCheckout(){
   ckView='form'; closeCart(); document.body.classList.add('checkout');
-  track('InitiateCheckout', count(), total());
   window.scrollTo(0,0); renderCheckout();
 }
-function leaveCheckout(){ document.body.classList.remove('checkout'); window.scrollTo(0,0); }
+function goCheckout(){
+  if(cart.length===0) return;
+  track('InitiateCheckout', count(), total());
+  history.pushState({ck:1}, '', '#checkout');   // so Back returns to the shop
+  showCheckout();
+}
+function hideCheckout(){ document.body.classList.remove('checkout'); window.scrollTo(0,0); }
+function leaveCheckout(){ history.state && history.state.ck ? history.back() : (history.replaceState(null,'','./'), hideCheckout()); }
+addEventListener('popstate', ()=>{
+  const open = document.body.classList.contains('checkout');
+  if(location.hash==='#checkout'){
+    if(!open && cart.length) showCheckout(); else if(!open) history.replaceState(null,'','./');
+  } else if(open) hideCheckout();
+});
 
 const COD = 'Bayar di tempat (COD)';
 const PAYMENTS = [
@@ -986,7 +1033,7 @@ function renderCheckout(){
         <div class="sum"><span>Ongkir</span><span>${shipping()?rp(shipping()):'Gratis'}</span></div>
         <div class="sum tot"><span>Total</span><span>${rp(total())}</span></div>
         <button class="btn btn-primary" id="place"><span id="placeL"></span></button>
-        <p class="ckfine">Kamu akan dibawa ke halaman pembayaran aman DOKU. Untuk COD, bayar ke kurir saat paket sampai.</p>
+        <p class="ckfine">Kamu akan dibawa ke halaman pembayaran aman DOKU. Untuk COD, bayar ke kurir saat paket sampai. <a href="kebijakan.html" target="_blank">Pengiriman &amp; privasi</a></p>
       </div>
     </div>`;
   $('#place').onclick = submitOrder;
@@ -994,6 +1041,12 @@ function renderCheckout(){
     ? 'Pesan sekarang' : `Bayar ${rp(total())}`;
   document.querySelectorAll('input[name=pay]').forEach(i=>i.onchange=setPlace);
   setPlace();
+  // Refill what was typed before a refresh, and keep it up to date.
+  const FIELDS = ['f-name','f-phone','f-email','f-addr','f-city','f-prov','f-zip','f-note'];
+  const typed = store.get('vg_form') || {};
+  FIELDS.forEach(id=>{ if(typed[id]) $('#'+id).value = typed[id]; });
+  m.querySelector('.ckg').addEventListener('input', ()=>
+    store.set('vg_form', Object.fromEntries(FIELDS.map(id=>[id, $('#'+id).value]))));
 }
 
 async function submitOrder(){
@@ -1031,7 +1084,7 @@ async function submitOrder(){
     if(cod){
       const res = await fetch('/api/create-cod-order',{
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ qty: count(), customer })
+        body: JSON.stringify({ qty: count(), customer, source: store.get('vg_from') || '' })
       });
       const data = await res.json();
       if(!res.ok) throw new Error(data.error === 'ORDER_NOT_SAVED'
@@ -1039,12 +1092,12 @@ async function submitOrder(){
         : 'Pesanan belum berhasil. Periksa lagi data kamu, lalu coba lagi.');
       window.__no=data.external_id; window.__t=data.amount; window.__q=count(); window.__p=payment;
       track('Purchase', count(), data.amount, data.external_id);
-      clearCart(); ckView='done'; window.scrollTo(0,0); renderCheckout();
+      clearCart(); store.set('vg_form', null); ckView='done'; window.scrollTo(0,0); renderCheckout();
       return;
     }
     const res = await fetch('/api/create-invoice',{
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ qty: count(), customer })
+      body: JSON.stringify({ qty: count(), customer, source: store.get('vg_from') || '' })
     });
     const data = await res.json();
     if(!res.ok || !data.invoice_url){
@@ -1057,7 +1110,7 @@ async function submitOrder(){
     console.error(err);
     btn.disabled=false; btn.innerHTML=label;
     const wa = CONTACT.whatsapp.replace(/\D/g,'');
-    const fb = wa ? `\n\nKamu juga bisa pesan lewat WhatsApp: https://wa.me/${wa}` : '';
+    const fb = wa ? `\n\nKamu juga bisa pesan lewat WhatsApp: https://wa.me/${wa}` : '\n\nKamu juga bisa beli di Shopee: shopee.co.id/viterglow_id';
     alert((err instanceof TypeError || err instanceof SyntaxError ? 'Koneksi bermasalah. Coba lagi sebentar lagi.' : err.message) + fb);
   }
 }
@@ -1139,6 +1192,7 @@ onScroll();
 
 track('ViewContent', 1, PRICE);
 renderCart();
+if(location.hash==='#checkout'){ if(cart.length) showCheckout(); else history.replaceState(null,'','./'); }
 </script>
 </body>
 </html>

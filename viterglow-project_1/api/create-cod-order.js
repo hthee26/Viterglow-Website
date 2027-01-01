@@ -8,11 +8,11 @@ module.exports = async (req, res) => {
   try { parsed = parseOrder(req.body); } catch { parsed = { error: 'Invalid request' }; }
   if (parsed.error) return res.status(400).json({ error: parsed.error });
 
-  const { boxes, customer } = parsed;
+  const { boxes, customer, source } = parsed;
   const { amount } = quote(boxes);
   const externalId = newOrderId();
   try {
-    await saveOrder({ externalId, status: 'COD - NEW', method: 'COD', boxes, amount, ...customer,
+    await saveOrder({ externalId, status: 'COD - NEW', method: 'COD', boxes, amount, ...customer, source,
                       createdAt: new Date().toISOString() });
   } catch (err) {
     console.error('COD ORDER NOT SAVED:', externalId, err.message);

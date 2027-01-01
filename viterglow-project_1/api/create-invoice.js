@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
   if (parsed.error) return res.status(400).json({ error: parsed.error });
 
   try {
-    const { boxes, customer } = parsed;
+    const { boxes, customer, source } = parsed;
     const { unit, shipping, amount } = quote(boxes);
     const externalId = newOrderId();
     const back = `${SITE_URL}/order-success.html?order=${externalId}`;
@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
     // Keep the delivery address: DOKU's "paid" notification does not include it.
     // A failure here must not block payment - the DOKU dashboard has the details too.
     try {
-      await saveOrder({ externalId, status: 'PENDING', method: 'DOKU', boxes, amount, ...customer,
+      await saveOrder({ externalId, status: 'PENDING', method: 'DOKU', boxes, amount, ...customer, source,
                         createdAt: new Date().toISOString() });
     } catch (err) {
       console.error('PENDING ORDER NOT SAVED:', externalId, err.message);

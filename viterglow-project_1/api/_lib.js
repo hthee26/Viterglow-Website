@@ -23,9 +23,10 @@ function quote(boxes) {
   return { unit, subtotal, shipping, amount: subtotal + shipping };
 }
 
-// Returns { error } or { boxes, customer }.
+// Returns { error } or { boxes, customer, source }. Source is the ad or site
+// that brought the customer, for the order Sheet.
 function parseOrder(rawBody) {
-  const { qty, customer } = (typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody) || {};
+  const { qty, customer, source } = (typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody) || {};
   const boxes = Number.parseInt(qty, 10);
   if (!Number.isInteger(boxes) || boxes < 1 || boxes > 50) return { error: 'Invalid quantity' };
   if (!customer || !customer.name || !customer.email || !customer.phone || !customer.address) {
@@ -36,7 +37,7 @@ function parseOrder(rawBody) {
     clean[k] = String(customer[k] || '').trim().slice(0, 500);
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean.email)) return { error: 'Invalid email' };
-  return { boxes, customer: clean };
+  return { boxes, customer: clean, source: String(source || '').slice(0, 200) };
 }
 
 // Letters and digits only, under 30 characters: DOKU's strictest channels need both.
