@@ -2,7 +2,7 @@
   "name": "viterglow-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Viterglow storefront + Xendit checkout backend",
+  "description": "Viterglow storefront + DOKU checkout backend",
   "engines": {
     "node": ">=18"
   }

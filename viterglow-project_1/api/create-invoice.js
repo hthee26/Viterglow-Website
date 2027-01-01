@@ -1,90 +1,81 @@
-// api/create-invoice.js
-//
-// Called by the checkout page when the customer clicks "Place order".
-// It talks to Xendit's server-side API using your SECRET key, which is why
-// this has to run on a server instead of in the browser — a secret key in
-// front-end JS would be visible to anyone who opens dev tools.
-//
-// Deploy target: Vercel serverless function (Node.js runtime).
-
-const XENDIT_SECRET_KEY = process.env.XENDIT_SECRET_KEY;
-const SITE_URL = process.env.SITE_URL || 'http://localhost:3000';
-
+// Called by the checkout page for online payments. Creates a DOKU Checkout page
+// and returns its address. Runs on the server because it needs the secret key.
 const { quote, parseOrder, newOrderId, saveOrder } = require('./_lib');
+const { isConfigured, notificationPath, callDoku } = require('./_doku');
+
+const PAY_WITHIN_MINUTES = 24 * 60;
+
+// DOKU wants 62812..., people type 0812..., 812... or +62 812...
+function dokuPhone(raw) {
+  const digits = raw.replace(/\D/g, '');
+  return ('62' + digits.replace(/^(62|0)/, '')).slice(0, 16);
+}
 
 module.exports = async (req, res) => {
-  // Basic CORS + method guard
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  if (!XENDIT_SECRET_KEY) {
-    console.error('CONFIG ERROR: XENDIT_SECRET_KEY is not set in environment variables.');
+  const SITE_URL = (process.env.SITE_URL || '').replace(/\/+$/, '');
+  if (!isConfigured() || !SITE_URL) {
+    console.error('CONFIG ERROR: set DOKU_CLIENT_ID, DOKU_SECRET_KEY and SITE_URL in Vercel.');
     return res.status(500).json({ error: 'PAYMENT_NOT_CONFIGURED' });
   }
 
-  // Catch the .env.example placeholder being deployed by mistake - without this
-  // the customer gets a confusing failure at the last step of checkout.
-  if (XENDIT_SECRET_KEY.includes('xxxxx') || XENDIT_SECRET_KEY.includes('paste')) {
-    console.error('CONFIG ERROR: XENDIT_SECRET_KEY is still the placeholder from .env.example. ' +
-                  'Set your real key in Vercel -> Settings -> Environment Variables.');
-    return res.status(500).json({ error: 'PAYMENT_NOT_CONFIGURED' });
-  }
+  let parsed;
+  try { parsed = parseOrder(req.body); } catch { parsed = { error: 'Invalid request' }; }
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
 
   try {
-    // validated and priced on the server; never trust numbers from the client
-    const parsed = parseOrder(req.body);
-    if (parsed.error) return res.status(400).json({ error: parsed.error });
     const { boxes, customer } = parsed;
     const { unit, shipping, amount } = quote(boxes);
     const externalId = newOrderId();
+    const back = `${SITE_URL}/order-success.html?order=${externalId}`;
 
-    const invoiceRes = await fetch('https://api.xendit.co/v2/invoices', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        // Xendit auth: HTTP Basic, secret key as username, blank password
-        Authorization: 'Basic ' + Buffer.from(XENDIT_SECRET_KEY + ':').toString('base64')
-      },
-      body: JSON.stringify({
-        external_id: externalId,
+    const items = [{ id: 'viterglow30', name: 'Viterglow 30 kapsul', quantity: boxes, price: unit }];
+    if (shipping) items.push({ id: 'ongkir', name: 'Ongkos kirim', quantity: 1, price: shipping });
+
+    const { ok, status, data } = await callDoku('POST', '/checkout/v1/payment', {
+      order: {
         amount,
+        invoice_number: externalId,
         currency: 'IDR',
-        payer_email: customer.email,
-        description: `Viterglow — ${boxes} box${boxes > 1 ? 'es' : ''} (${boxes * 30} capsules)`,
-        customer: {
-          given_names: customer.name,
-          email: customer.email,
-          mobile_number: customer.phone,
-          addresses: [{ city: customer.city, country: 'Indonesia', postal_code: customer.zip, street_line1: customer.address }]
-        },
-        success_redirect_url: `${SITE_URL}/order-success.html?order=${externalId}`,
-        failure_redirect_url: `${SITE_URL}/order-failed.html?order=${externalId}`,
-        items: [{ name: 'Viterglow (30 capsules)', quantity: boxes, price: unit, category: 'Health supplement' }],
-        // itemise shipping, so the invoice lines add up to the total charged
-        ...(shipping ? { fees: [{ type: 'Shipping', value: shipping }] } : {})
-      })
+        language: 'ID',
+        // DOKU also sends people here when they have NOT paid, so that page
+        // checks the payment before saying anything.
+        callback_url: back,
+        callback_url_result: back,
+        auto_redirect: true,
+        line_items: items
+      },
+      payment: { payment_due_date: PAY_WITHIN_MINUTES },
+      customer: {
+        name: customer.name.replace(/[^\p{L} ]/gu, ' ').replace(/ +/g, ' ').trim().slice(0, 255) || 'Pelanggan',
+        phone: dokuPhone(customer.phone),
+        email: customer.email.slice(0, 128),
+        address: customer.address.slice(0, 400),
+        postcode: customer.zip,
+        state: customer.province,
+        city: customer.city,
+        country: 'ID'
+      },
+      additional_info: { override_notification_url: SITE_URL + notificationPath() }
     });
 
-    const invoice = await invoiceRes.json();
-
-    if (!invoiceRes.ok) {
-      console.error('Xendit error:', invoice);
-      return res.status(502).json({ error: 'Payment provider error', detail: invoice });
+    const url = data?.response?.payment?.url;
+    if (!ok || !url) {
+      console.error('DOKU refused the payment request:', status, JSON.stringify(data));
+      return res.status(502).json({ error: 'Payment provider error' });
     }
 
-    // Keep the delivery address: Xendit's "paid" notification does not include it.
-    // A failure here must not block payment - Xendit's dashboard also has the details.
+    // Keep the delivery address: DOKU's "paid" notification does not include it.
+    // A failure here must not block payment - the DOKU dashboard has the details too.
     try {
-      await saveOrder({ externalId, status: 'PENDING', method: 'XENDIT', boxes, amount, ...customer,
+      await saveOrder({ externalId, status: 'PENDING', method: 'DOKU', boxes, amount, ...customer,
                         createdAt: new Date().toISOString() });
     } catch (err) {
       console.error('PENDING ORDER NOT SAVED:', externalId, err.message);
     }
 
-    return res.status(200).json({ invoice_url: invoice.invoice_url, external_id: externalId, amount });
+    return res.status(200).json({ invoice_url: url, external_id: externalId, amount });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: 'Unexpected server error' });

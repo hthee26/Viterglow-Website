@@ -917,9 +917,7 @@ function leaveCheckout(){ document.body.classList.remove('checkout'); window.scr
 
 const COD = 'Bayar di tempat (COD)';
 const PAYMENTS = [
-  ['Transfer bank','BCA, Mandiri, BNI, dan lainnya'],
-  ['QRIS','Scan dari aplikasi bank atau e-wallet apa saja'],
-  ['E-wallet','GoPay, OVO, DANA, atau ShopeePay'],
+  ['Bayar online','QRIS, transfer bank, atau e-wallet. Pilih di halaman berikutnya.'],
   [COD,'Bayar ke kurir saat paket sampai']
 ];
 
@@ -988,7 +986,7 @@ function renderCheckout(){
         <div class="sum"><span>Ongkir</span><span>${shipping()?rp(shipping()):'Gratis'}</span></div>
         <div class="sum tot"><span>Total</span><span>${rp(total())}</span></div>
         <button class="btn btn-primary" id="place"><span id="placeL"></span></button>
-        <p class="ckfine">Kamu akan dibawa ke halaman pembayaran aman Xendit. Untuk COD, bayar ke kurir saat paket sampai.</p>
+        <p class="ckfine">Kamu akan dibawa ke halaman pembayaran aman DOKU. Untuk COD, bayar ke kurir saat paket sampai.</p>
       </div>
     </div>`;
   $('#place').onclick = submitOrder;

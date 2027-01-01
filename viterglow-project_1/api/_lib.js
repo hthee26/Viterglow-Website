@@ -39,13 +39,15 @@ function parseOrder(rawBody) {
   return { boxes, customer: clean };
 }
 
-const newOrderId = () => 'VG-' + Date.now() + '-' + crypto.randomInt(1000);
+// Letters and digits only, under 30 characters: DOKU's strictest channels need both.
+const newOrderId = () => 'VG' + Date.now() + String(crypto.randomInt(1000)).padStart(3, '0');
 
 // Stops a typed value such as "=IMPORTXML(...)" running as a formula in the
 // Sheet, and keeps "+62..." phone numbers as text.
 const sheetSafe = v => (typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v);
 
 // Saves to the Google Sheet (see ORDER_STORAGE.md). Throws if it was not saved.
+// Returns the Sheet's answer, which includes the customer's email.
 async function saveOrder(order) {
   const url = process.env.ORDER_WEBHOOK_URL;
   if (!url) throw new Error('ORDER_WEBHOOK_URL is not set');
@@ -53,11 +55,13 @@ async function saveOrder(order) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(safe)
+    body: JSON.stringify(safe),
+    signal: AbortSignal.timeout(20000)
   });
   // Apps Script answers 200 with an HTML page when it fails, so check the body.
   const out = await res.json().catch(() => null);
   if (!res.ok || !out || out.ok !== true) throw new Error('Order log did not confirm the save');
+  return out;
 }
 
 // Tells Meta about a confirmed payment. The browser sends the same event with

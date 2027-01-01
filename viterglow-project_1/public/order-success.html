@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pembayaran diterima | Viterglow</title>
+<title>Status pesanan | Viterglow</title>
 <style>
   body{font-family:system-ui,sans-serif;background:#FFF9FB;color:#4A1F2C;
     display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}
@@ -11,25 +11,33 @@
   .tick{width:64px;height:64px;border-radius:50%;background:#D5354F;color:#fff;
     display:grid;place-items:center;font-size:1.7rem;margin:0 auto 1.5rem}
   h1{font-weight:600;font-size:1.6rem;margin-bottom:.75rem}
-  p{color:#8C6472;margin-bottom:1.5rem}
+  .tick[hidden]{display:none}
+  .no{font-size:.9rem}
+  p{color:#7A5260;margin-bottom:1.5rem}
   a{display:inline-block;background:#D5354F;color:#fff;text-decoration:none;
     padding:.85rem 1.75rem;border-radius:100px;font-weight:600}
 </style>
 </head>
 <body>
   <div class="card">
-    <div class="tick">✓</div>
-    <h1>Pembayaran diterima</h1>
-    <p>Terima kasih! Pesanan Viterglow kamu sedang kami siapkan. Nomor resi akan dikirim lewat WhatsApp.</p>
+    <div class="tick" id="tick" hidden>✓</div>
+    <h1 id="title" aria-live="polite">Mengecek pembayaran…</h1>
+    <p id="text">Tunggu sebentar, biasanya kurang dari satu menit.</p>
+    <p id="no" class="no"></p>
     <a href="/">Kembali ke toko</a>
   </div>
 <script>
 // Same pixel ID as META_PIXEL_ID in index.html.
 const META_PIXEL_ID = '';
+const $ = id => document.getElementById(id);
 let o = null;
 try { o = JSON.parse(localStorage.getItem('vg_order')); } catch (e) {}
+const id = new URLSearchParams(location.search).get('order') || (o && o.id) || '';
+if (id) $('no').textContent = 'Nomor pesanan: ' + id;
+
 // Only count the order this browser just paid for, and only once.
-if (META_PIXEL_ID && o && o.id === new URLSearchParams(location.search).get('order')) {
+function countPurchase() {
+  if (!META_PIXEL_ID || !o || o.id !== id) return;
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
@@ -40,6 +48,27 @@ if (META_PIXEL_ID && o && o.id === new URLSearchParams(location.search).get('ord
     num_items:o.qty, value:o.value, currency:'IDR'}, {eventID:o.id});
   localStorage.removeItem('vg_order');
 }
+
+// People also land here without paying, so ask the server before saying "paid".
+const GIVE_UP_AFTER = 90000, started = Date.now();
+async function check() {
+  let r = {};
+  try { r = await (await fetch('/api/order-status?order=' + encodeURIComponent(id))).json(); } catch (e) {}
+  if (r.paid) {
+    $('tick').hidden = false;
+    $('title').textContent = 'Pembayaran diterima';
+    $('text').textContent = 'Terima kasih! Pesanan Viterglow kamu sedang kami siapkan. Nomor resi akan dikirim lewat WhatsApp.';
+    if (!r.test) countPurchase();
+    return;
+  }
+  if (Date.now() - started > GIVE_UP_AFTER) return notYet();
+  setTimeout(check, 5000);
+}
+function notYet() {
+  $('title').textContent = 'Pembayaran belum kami terima';
+  $('text').textContent = 'Kalau kamu sudah membayar, tidak perlu bayar lagi. Konfirmasi bank kadang butuh beberapa menit. Kalau belum, buka lagi halaman pembayaran tadi, atau pesan ulang dari toko.';
+}
+if (id) check(); else notYet();
 </script>
 </body>
 </html>

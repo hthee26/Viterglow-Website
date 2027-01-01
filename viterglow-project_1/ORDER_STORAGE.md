@@ -2,7 +2,7 @@
 
 Every order, online or cash on delivery, becomes one row. When an online payment
 is confirmed, its row changes from `PENDING` to `PAID`. Only ship rows marked
-`PAID` or `COD - NEW`.
+`PAID` or `COD - NEW`. Payments made in DOKU's test mode say `TEST - DO NOT SHIP`.
 
 1. Create a Google Sheet with this header row:
    `Order ID | Status | Method | Boxes | Amount | Name | Phone | Email | Address | City | Province | Postcode | Note | Created | Paid at`
@@ -24,11 +24,11 @@ is confirmed, its row changes from `PENDING` to `PAID`. Only ship rows marked
        if (at > 0) {
          COLS.forEach((c, i) => { if (d[c] !== undefined) sheet.getRange(at + 1, i + 1).setValue(d[c]); });
        } else {
-         if (!d.email && d.payerEmail) d.email = d.payerEmail;
          sheet.appendRow(COLS.map(c => d[c] === undefined ? '' : d[c]));
        }
        SpreadsheetApp.flush();
-       return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+       const email = at > 0 ? sheet.getRange(at + 1, COLS.indexOf('email') + 1).getValue() : d.email;
+       return ContentService.createTextOutput(JSON.stringify({ ok: true, email: email }))
          .setMimeType(ContentService.MimeType.JSON);
      } finally { lock.releaseLock(); }
    }
@@ -39,5 +39,5 @@ is confirmed, its row changes from `PENDING` to `PAID`. Only ship rows marked
 
 4. In Vercel, set `ORDER_WEBHOOK_URL` to that URL and redeploy.
 
-5. Place one cash-on-delivery order and one Xendit test payment. Check that both
-   rows appear and the second one changes to `PAID`.
+5. Place one cash-on-delivery order and one DOKU test payment. Check that both
+   rows appear and the second one changes to `TEST - DO NOT SHIP`.

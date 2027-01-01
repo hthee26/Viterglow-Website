@@ -1,16 +1,19 @@
-# Viterglow — storefront + Xendit checkout
+# Viterglow — storefront + DOKU checkout
 
 ## What's in here
 
 ```
 public/
   index.html          the storefront (what customers see)
-  order-success.html  shown after a successful payment
-  order-failed.html   shown if payment doesn't complete
+  order-success.html  where DOKU sends customers back; checks the payment first
+  order-failed.html   spare page, not linked from checkout
+  img/                product photos
 api/
-  create-invoice.js   creates a Xendit payment link when a customer checks out
+  create-invoice.js   creates a DOKU payment page when a customer checks out
   create-cod-order.js saves a cash-on-delivery order to your Sheet
-  xendit-webhook.js   receives Xendit's "payment confirmed" notification
+  doku-notification.mjs  receives DOKU's "payment confirmed" notification
+  order-status.js     tells order-success.html whether an order is paid
+  _doku.js            DOKU signing and API calls
   _lib.js             shared prices, validation, order saving, Meta events
 .env.example           template for the secret keys (see below)
 ```
@@ -19,21 +22,22 @@ No build step, no framework, no dependencies to install. This deploys to Vercel 
 
 ## Why a backend at all?
 
-Your Xendit **secret key** has to make the API call that creates a payment link.
-That key can never sit in `index.html` — anyone who opens the browser's dev
-tools would see it and could create charges under your account. The two files
-in `/api` exist solely to keep that key on a server instead of in the browser.
+The DOKU **secret key** creates payment pages and proves that payment messages
+are real. It can never sit in `index.html`, where anyone could read it, so the
+files in `/api` use it on a server instead.
 
 ## Setup, in order
 
-### 1. Get your Xendit test keys (you can do this before verification finishes)
-1. Sign up at dashboard.xendit.co
-2. Go to **Settings → API Keys** — copy the **Test** secret key (starts with `xnd_development_`)
-3. Go to **Settings → Webhooks** — copy the **Verification Token**
+### 1. Get the DOKU sandbox keys
+Copy the **Client ID** and **Secret Key** from the DOKU sandbox dashboard. Sandbox
+payments move no real money. Production has its own Client ID and Secret Key.
 
-You can build and test everything below with test keys. Live payments only
-require the live key once your business verification clears — you'll swap
-one line in Vercel's dashboard when that happens, nothing else changes.
+**Viterglow should have its own DOKU account or brand, separate from VYRX.**
+Otherwise customers may see the wrong shop name when paying, and sales are mixed
+in one report. If it must share one, DOKU only redirects notifications to another
+site when the **path** is identical. Set `DOKU_NOTIFICATION_PATH` to the path of
+VYRX's Notification URL, and add a rewrite from that path to
+`/api/doku-notification` in `vercel.json`.
 
 ### 2. Deploy to Vercel
 1. Create a free account at vercel.com (sign in with GitHub is easiest)
@@ -47,8 +51,9 @@ Project → Settings → Environment Variables. Add each one from `.env.example`
 
 | Key | Value |
 |---|---|
-| `XENDIT_SECRET_KEY` | your test secret key from step 1 |
-| `XENDIT_CALLBACK_TOKEN` | your verification token from step 1 |
+| `DOKU_CLIENT_ID` | from step 1 |
+| `DOKU_SECRET_KEY` | from step 1 |
+| `DOKU_ENV` | `sandbox` for testing, `production` when live |
 | `SITE_URL` | your Vercel URL for now, e.g. `https://viterglow.vercel.app` |
 | `ORDER_WEBHOOK_URL` | required for cash on delivery — see ORDER_STORAGE.md |
 | `META_PIXEL_ID` | optional — Viterglow's own pixel ID (also set it in `index.html` and `order-success.html`) |
@@ -56,28 +61,27 @@ Project → Settings → Environment Variables. Add each one from `.env.example`
 
 Redeploy after adding these (Vercel will prompt you, or push any small change).
 
-### 4. Tell Xendit where your webhook lives
-Xendit dashboard → **Settings → Webhooks → Invoice Paid** →
-paste in `https://your-vercel-url.vercel.app/api/xendit-webhook`
+### 4. Tell DOKU where to send payment confirmations
+In the DOKU dashboard, open **Settings → Payment Settings** and set the
+Notification URL of **every** payment channel you use (each bank, QRIS, each
+e-wallet, cards) to `https://your-site/api/doku-notification`.
 
-This is how you find out a payment actually happened — the customer's
-browser redirecting to `/order-success.html` is not proof of payment by
-itself, only the webhook is.
+This message is the proof of payment. If your site cannot be reached, DOKU tries
+three more times over 12 hours; you can also resend it from the dashboard under
+**Integration → HTTP Notification**.
 
 ### 5. Test it end to end
-1. Visit your deployed site, add a box to cart, go to checkout
-2. Fill in the form, choose "Bank transfer" (not Cash on delivery), place order
-3. You'll land on Xendit's hosted payment page — Xendit's test mode gives you
-   fake payment methods that simulate success without moving real money
-4. Confirm the "paid" event using Xendit's test payment shortcut
-5. Check Vercel → your project → **Logs** — you should see `PAID: {...}`
-   printed from the webhook
+1. Order on your deployed site and choose "Bayar online"
+2. Pay with DOKU's simulator: https://sandbox.doku.com/integration/simulator/
+3. The site should change from "Mengecek pembayaran" to "Pembayaran diterima"
+4. The row in your Sheet should change to `TEST - DO NOT SHIP`
+5. Start another order, leave without paying, and check that it does **not** say paid
 
 ### 6. Go live
-1. Once Xendit approves your business, copy your **Live** secret key
-2. In Vercel, update `XENDIT_SECRET_KEY` to the live key
-3. Update `SITE_URL` to your real domain once it's connected (see below)
-4. Redeploy
+1. Set the production `DOKU_CLIENT_ID` and `DOKU_SECRET_KEY`, and `DOKU_ENV=production`
+2. Set the Notification URLs again in the production dashboard
+3. Set `SITE_URL` to your real domain, then redeploy
+4. Place one small real order and confirm the Sheet row says `PAID`
 
 ## Connecting your domain
 Once you've bought a domain: Vercel project → **Settings → Domains** →
@@ -90,9 +94,8 @@ hours to propagate.
 1. **Set CONTACT in public/index.html** — the `CONTACT` object at the top of the script
    block. Fill in `whatsapp` (country code, digits only, e.g. `6281234567890`).
    Until you do, all contact links stay hidden rather than showing dead links.
-2. **Set your real Xendit key in Vercel.** If the `.env.example` placeholder is
-   deployed by mistake, checkout now fails with a clear message and points the
-   customer at WhatsApp instead of throwing a cryptic error.
+2. **Set the real DOKU keys in Vercel.** With the placeholders, checkout says online
+   payment is not active yet.
 3. **Reviews:** the fabricated testimonials have been removed and replaced with a
    verifiable-credentials section. Add real reviews only once you have real customers.
 
