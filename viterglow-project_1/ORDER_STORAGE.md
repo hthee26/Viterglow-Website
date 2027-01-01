@@ -1,45 +1,43 @@
-# Getting orders into a Google Sheet (optional, ~5 minutes)
+# Saving orders to a Google Sheet (required before launch, ~5 minutes)
 
-Right now, a paid order only shows up in Vercel's function logs — fine for
-testing, not something you'd want to run a business on. The fastest fix that
-needs no database and no extra hosting is a Google Apps Script "web app" that
-appends a row to a Sheet every time your webhook receives a paid order.
+Every order, online or cash on delivery, becomes one row. When an online payment
+is confirmed, its row changes from `PENDING` to `PAID`. Only ship rows marked
+`PAID` or `COD - NEW`.
 
-## Steps
+1. Create a Google Sheet with this header row:
+   `Order ID | Status | Method | Boxes | Amount | Name | Phone | Email | Address | City | Province | Postcode | Note | Created | Paid at`
 
-1. Create a new Google Sheet. Add a header row:
-   `Order ID | Amount | Email | Paid At | Method`
-
-2. In the Sheet, go to **Extensions → Apps Script**. Replace the default code with:
+2. Go to **Extensions → Apps Script** and replace the code with:
 
    ```javascript
+   const COLS = ['externalId','status','method','boxes','amount','name','phone','email',
+                 'address','city','province','zip','note','createdAt','paidAt'];
+
    function doPost(e) {
-     const data = JSON.parse(e.postData.contents);
-     const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-     sheet.appendRow([
-       data.externalId, data.amount, data.payerEmail, data.paidAt, data.method
-     ]);
-     return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-       .setMimeType(ContentService.MimeType.JSON);
+     const lock = LockService.getScriptLock();
+     lock.waitLock(20000);
+     try {
+       const d = JSON.parse(e.postData.contents);
+       const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+       const ids = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).getValues().flat();
+       const at = ids.indexOf(d.externalId);
+       if (at > 0) {
+         COLS.forEach((c, i) => { if (d[c] !== undefined) sheet.getRange(at + 1, i + 1).setValue(d[c]); });
+       } else {
+         if (!d.email && d.payerEmail) d.email = d.payerEmail;
+         sheet.appendRow(COLS.map(c => d[c] === undefined ? '' : d[c]));
+       }
+       SpreadsheetApp.flush();
+       return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+         .setMimeType(ContentService.MimeType.JSON);
+     } finally { lock.releaseLock(); }
    }
    ```
 
-3. Click **Deploy → New deployment → Web app**.
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-   - Click Deploy, authorize it, then copy the web app URL it gives you
-     (ends in `/exec`)
+3. **Deploy → New deployment → Web app**. Execute as **Me**, access **Anyone**.
+   Copy the URL ending in `/exec`. Treat it like a password.
 
-4. In Vercel, set the environment variable `ORDER_WEBHOOK_URL` to that URL.
+4. In Vercel, set `ORDER_WEBHOOK_URL` to that URL and redeploy.
 
-5. In `api/xendit-webhook.js`, uncomment the `fetch(process.env.ORDER_WEBHOOK_URL, ...)`
-   block (it's already written, just commented out).
-
-6. Redeploy. Paid orders will now append as rows in your Sheet in real time.
-
-## When you outgrow this
-
-A Sheet is fine for tens of orders a day. If you're doing real volume later,
-the natural upgrade is a proper database (Vercel Postgres or Supabase both
-have generous free tiers) — but there's no reason to build that before you
-need it.
+5. Place one cash-on-delivery order and one Xendit test payment. Check that both
+   rows appear and the second one changes to `PAID`.

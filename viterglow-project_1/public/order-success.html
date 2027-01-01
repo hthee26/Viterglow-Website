@@ -23,5 +23,23 @@
     <p>Thank you — your Viterglow order is confirmed. A confirmation and tracking number will follow by WhatsApp once it ships.</p>
     <a href="/">Back to Viterglow</a>
   </div>
+<script>
+// Same pixel ID as META_PIXEL_ID in index.html.
+const META_PIXEL_ID = '';
+let o = null;
+try { o = JSON.parse(localStorage.getItem('vg_order')); } catch (e) {}
+// Only count the order this browser just paid for, and only once.
+if (META_PIXEL_ID && o && o.id === new URLSearchParams(location.search).get('order')) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', META_PIXEL_ID);
+  fbq('track', 'Purchase', {content_ids:['viterglow-30'], content_type:'product',
+    num_items:o.qty, value:o.value, currency:'IDR'}, {eventID:o.id});
+  localStorage.removeItem('vg_order');
+}
+</script>
 </body>
 </html>

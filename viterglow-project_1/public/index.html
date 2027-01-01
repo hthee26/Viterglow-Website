@@ -474,9 +474,9 @@ legend{font-family:'Jost',sans-serif;font-weight:500;font-size:11px;letter-spaci
   letter-spacing:.06em;margin-bottom:.9rem}
 .done>p{color:var(--ink-2);margin-bottom:2.2rem}
 .done .ord{background:var(--blush);border-radius:18px;padding:1.6rem;text-align:left;margin-bottom:2.2rem}
-.done .ord .r{display:flex;justify-content:space-between;padding:.42rem 0;font-size:.9rem}
-.done .ord .r span:first-child{color:var(--ink-2)}
-.done .ord .r b{font-family:'Jost',sans-serif;font-weight:500}
+.done .ord .ord-r{display:flex;justify-content:space-between;padding:.42rem 0;font-size:.9rem}
+.done .ord .ord-r span:first-child{color:var(--ink-2)}
+.done .ord .ord-r b{font-family:'Jost',sans-serif;font-weight:500}
 
 /* ═══════════════ REVEAL ═══════════════ */
 .r{opacity:0;transform:translateY(30px);
@@ -836,6 +836,22 @@ setTimeout(forceRevealAll, 1200); // backstop even if no error was thrown
 // rendering a dead one. whatsapp = country code first, digits only.
 const CONTACT = { whatsapp:'', email:'', hours:'Mon–Sat, 9am–6pm WIB' };
 
+// META PIXEL: paste the Viterglow pixel ID (digits only) here AND in
+// order-success.html. Blank = no tracking. Don't reuse another brand's pixel.
+const META_PIXEL_ID = '';
+if(META_PIXEL_ID){
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', META_PIXEL_ID); fbq('track','PageView');
+}
+const track = (name, qty, value, eventID) => {
+  if(window.fbq) fbq('track', name, {content_ids:['viterglow-30'], content_type:'product',
+    num_items:qty, value, currency:'IDR'}, eventID ? {eventID} : undefined);
+};
+
 const PRICE = 300000;
 const CAPS_PER_BOX = 30;
 const CAPS_PER_DAY = 1;          // set to 2 if the dose is two capsules a day
@@ -902,6 +918,7 @@ const total = () => subtotal()+shipping();
 function addToCart(qty=1){
   const f = cart.find(i=>i.id===PRODUCT.id);
   f ? f.qty += qty : cart.push({...PRODUCT, qty});
+  track('AddToCart', qty, unitPrice(count())*qty);
   renderCart(); bump(); openCart();
 }
 function setQty(d){
@@ -971,12 +988,13 @@ function renderCart(){
 function goCheckout(){
   if(cart.length===0) return;
   ckView='form'; closeCart(); document.body.classList.add('checkout');
+  track('InitiateCheckout', count(), total());
   window.scrollTo(0,0); renderCheckout();
 }
 function leaveCheckout(){ document.body.classList.remove('checkout'); window.scrollTo(0,0); }
 
 const PAYMENTS = [
-  ['Bank transfer','BCA / Mandiri / BNI — account details sent after you order'],
+  ['Bank transfer','BCA, Mandiri, BNI and others — pay on the next page'],
   ['QRIS','Scan and pay from any Indonesian banking or e-wallet app'],
   ['E-wallet','GoPay, OVO, DANA or ShopeePay'],
   ['Cash on delivery','Pay the courier when the parcel arrives']
@@ -985,16 +1003,15 @@ const PAYMENTS = [
 function renderCheckout(){
   const m=$('#ckMain');
   if(ckView==='done'){
-    const no='VG-'+Math.floor(100000+Math.random()*899999);
     m.innerHTML = `<div class="done">
       <div class="tk" aria-hidden="true">✓</div>
       <h1>Order received</h1>
-      <p>We'll message you on WhatsApp within a few hours with payment instructions, then a tracking number once it ships.</p>
+      <p>We'll message you on WhatsApp to confirm, then send a tracking number once it ships. Pay the courier when your parcel arrives.</p>
       <div class="ord">
-        <div class="r"><span>Order number</span><b>${no}</b></div>
-        <div class="r"><span>Items</span><b>${window.__q} box${window.__q>1?'es':''}</b></div>
-        <div class="r"><span>Total</span><b>${rp(window.__t)}</b></div>
-        <div class="r"><span>Payment</span><b>${window.__p}</b></div>
+        <div class="ord-r"><span>Order number</span><b>${window.__no}</b></div>
+        <div class="ord-r"><span>Items</span><b>${window.__q} box${window.__q>1?'es':''}</b></div>
+        <div class="ord-r"><span>Total</span><b>${rp(window.__t)}</b></div>
+        <div class="ord-r"><span>Payment</span><b>${window.__p}</b></div>
       </div>
       <button class="btn btn-ghost" id="dBack"><span>Back to shop</span></button></div>`;
     $('#dBack').onclick = leaveCheckout;
@@ -1048,7 +1065,7 @@ function renderCheckout(){
         <div class="sum"><span>Shipping</span><span>${shipping()?rp(shipping()):'Free'}</span></div>
         <div class="sum tot"><span>Total</span><span>${rp(total())}</span></div>
         <button class="btn btn-primary" id="place"><span>Place order · ${rp(total())}</span></button>
-        <p class="ckfine">No payment is taken now. We'll confirm your order and send payment instructions by WhatsApp.</p>
+        <p class="ckfine">You'll pay on Xendit's secure payment page. With cash on delivery, you pay the courier instead.</p>
       </div>
     </div>`;
   $('#place').onclick = submitOrder;
@@ -1081,17 +1098,25 @@ async function submitOrder(){
   };
   const btn=$('#place');
 
-  // COD never touches the gateway — confirm the order directly.
-  if(payment === 'Cash on delivery'){
-    window.__t=total(); window.__q=count(); window.__p=payment;
-    clearCart(); ckView='done'; window.scrollTo(0,0); renderCheckout();
-    return;
-  }
-
   btn.disabled = true;
   const label = btn.innerHTML;
-  btn.innerHTML = '<span>Redirecting to payment…</span>';
+  const cod = payment === 'Cash on delivery';
+  btn.innerHTML = cod ? '<span>Placing your order…</span>' : '<span>Redirecting to payment…</span>';
   try{
+    if(cod){
+      const res = await fetch('/api/create-cod-order',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ qty: count(), customer })
+      });
+      const data = await res.json();
+      if(!res.ok) throw new Error(data.error === 'ORDER_NOT_SAVED'
+        ? "We couldn't save your order, so it has not been placed. Please try again or choose another payment method."
+        : (data.error || 'Could not place your order'));
+      window.__no=data.external_id; window.__t=data.amount; window.__q=count(); window.__p=payment;
+      track('Purchase', count(), data.amount, data.external_id);
+      clearCart(); ckView='done'; window.scrollTo(0,0); renderCheckout();
+      return;
+    }
     const res = await fetch('/api/create-invoice',{
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ qty: count(), customer })
@@ -1101,6 +1126,7 @@ async function submitOrder(){
       if(data.error === 'PAYMENT_NOT_CONFIGURED') throw new Error("Online payment isn't switched on yet.");
       throw new Error(data.error || 'Could not start payment');
     }
+    try{ localStorage.setItem('vg_order', JSON.stringify({id:data.external_id, value:data.amount, qty:count()})); }catch(e){}
     window.location.href = data.invoice_url;
   }catch(err){
     console.error(err);
@@ -1231,6 +1257,7 @@ function onScroll(){
 addEventListener('scroll', onScroll, {passive:true});
 onScroll();
 
+track('ViewContent', 1, PRICE);
 renderCart();
 </script>
 </body>

@@ -10,23 +10,7 @@
 const XENDIT_SECRET_KEY = process.env.XENDIT_SECRET_KEY;
 const SITE_URL = process.env.SITE_URL || 'http://localhost:3000';
 
-// Keep the real prices here, not in the browser, so nobody can tamper with
-// the total by editing the page before it reaches you.
-const PRICE_PER_BOX = 300000; // Rp
-const SHIP = 25000;
-const FREE_SHIP_FROM = 550000; // two discounted boxes (Rp570.000) still qualify
-
-// Volume discount. This table MUST stay identical to the DISCOUNTS object
-// in public/index.html — if they drift apart, the customer sees one price
-// and gets charged another.
-const DISCOUNTS = { 1: 0, 2: 0.05, 3: 0.10, 4: 0.15, 5: 0.18, 6: 0.20 };
-const MAX_TIER = 6;
-
-function unitPrice(qty) {
-  const tier = Math.min(Math.max(qty, 1), MAX_TIER);
-  const off = DISCOUNTS[tier] || 0;
-  return Math.round((PRICE_PER_BOX * (1 - off)) / 1000) * 1000;
-}
+const { quote, parseOrder, newOrderId, saveOrder } = require('./_lib');
 
 module.exports = async (req, res) => {
   // Basic CORS + method guard
@@ -50,27 +34,12 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const { qty, customer } = body || {};
-
-    // --- validate everything server-side; never trust numbers from the client ---
-    const boxes = Number.parseInt(qty, 10);
-    if (!Number.isInteger(boxes) || boxes < 1 || boxes > 50) {
-      return res.status(400).json({ error: 'Invalid quantity' });
-    }
-    if (!customer || !customer.name || !customer.email || !customer.phone || !customer.address) {
-      return res.status(400).json({ error: 'Missing customer details' });
-    }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email)) {
-      return res.status(400).json({ error: 'Invalid email' });
-    }
-
-    const unit = unitPrice(boxes);
-    const subtotal = boxes * unit;
-    const shipping = subtotal >= FREE_SHIP_FROM ? 0 : SHIP;
-    const amount = subtotal + shipping;
-
-    const externalId = 'VG-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+    // validated and priced on the server; never trust numbers from the client
+    const parsed = parseOrder(req.body);
+    if (parsed.error) return res.status(400).json({ error: parsed.error });
+    const { boxes, customer } = parsed;
+    const { unit, shipping, amount } = quote(boxes);
+    const externalId = newOrderId();
 
     const invoiceRes = await fetch('https://api.xendit.co/v2/invoices', {
       method: 'POST',
@@ -93,7 +62,9 @@ module.exports = async (req, res) => {
         },
         success_redirect_url: `${SITE_URL}/order-success.html?order=${externalId}`,
         failure_redirect_url: `${SITE_URL}/order-failed.html?order=${externalId}`,
-        items: [{ name: 'Viterglow (30 capsules)', quantity: boxes, price: unit, category: 'Health supplement' }]
+        items: [{ name: 'Viterglow (30 capsules)', quantity: boxes, price: unit, category: 'Health supplement' }],
+        // itemise shipping, so the invoice lines add up to the total charged
+        ...(shipping ? { fees: [{ type: 'Shipping', value: shipping }] } : {})
       })
     });
 
@@ -104,9 +75,14 @@ module.exports = async (req, res) => {
       return res.status(502).json({ error: 'Payment provider error', detail: invoice });
     }
 
-    // TODO: write { externalId, boxes, amount, customer, status:'pending' } to your
-    // own order log here (see ORDER_STORAGE.md) so you have a record even before
-    // the webhook confirms payment.
+    // Keep the delivery address: Xendit's "paid" notification does not include it.
+    // A failure here must not block payment - Xendit's dashboard also has the details.
+    try {
+      await saveOrder({ externalId, status: 'PENDING', method: 'XENDIT', boxes, amount, ...customer,
+                        createdAt: new Date().toISOString() });
+    } catch (err) {
+      console.error('PENDING ORDER NOT SAVED:', externalId, err.message);
+    }
 
     return res.status(200).json({ invoice_url: invoice.invoice_url, external_id: externalId, amount });
   } catch (err) {

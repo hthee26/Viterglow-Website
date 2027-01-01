@@ -9,7 +9,9 @@ public/
   order-failed.html   shown if payment doesn't complete
 api/
   create-invoice.js   creates a Xendit payment link when a customer checks out
+  create-cod-order.js saves a cash-on-delivery order to your Sheet
   xendit-webhook.js   receives Xendit's "payment confirmed" notification
+  _lib.js             shared prices, validation, order saving, Meta events
 .env.example           template for the secret keys (see below)
 ```
 
@@ -48,7 +50,9 @@ Project → Settings → Environment Variables. Add each one from `.env.example`
 | `XENDIT_SECRET_KEY` | your test secret key from step 1 |
 | `XENDIT_CALLBACK_TOKEN` | your verification token from step 1 |
 | `SITE_URL` | your Vercel URL for now, e.g. `https://viterglow.vercel.app` |
-| `ORDER_WEBHOOK_URL` | leave blank for now — see ORDER_STORAGE.md |
+| `ORDER_WEBHOOK_URL` | required for cash on delivery — see ORDER_STORAGE.md |
+| `META_PIXEL_ID` | optional — Viterglow's own pixel ID (also set it in `index.html` and `order-success.html`) |
+| `META_CAPI_TOKEN` | optional — Conversions API token from Events Manager |
 
 Redeploy after adding these (Vercel will prompt you, or push any small change).
 
@@ -92,12 +96,6 @@ hours to propagate.
 3. **Reviews:** the fabricated testimonials have been removed and replaced with a
    verifiable-credentials section. Add real reviews only once you have real customers.
 
-## What still needs a decision from you
-- **Order records**: right now, paid orders only appear in Vercel's logs,
-  which isn't a real system of record. See `ORDER_STORAGE.md` for a
-  five-minute fix using a Google Sheet.
-- **Cash on delivery**: this bypasses Xendit entirely and goes straight to
-  the "order confirmed" screen with no payment collected — that's
-  intentional, since Xendit doesn't handle COD, but it means COD orders
-  currently have *no* record anywhere except what the customer typed in.
-  Worth connecting this to the same order log once you set it up.
+## Order records
+Set up `ORDER_STORAGE.md` before launch. Until `ORDER_WEBHOOK_URL` is set, cash on
+delivery is refused with a clear message, and paid orders appear only in Vercel's logs.

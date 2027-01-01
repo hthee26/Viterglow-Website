@@ -4,10 +4,10 @@
 // actually pays. You'll paste this function's URL into your Xendit
 // dashboard under Settings -> Webhooks -> Invoice Paid.
 //
-// Whatever you plug in under "forward the confirmed order" below is what
-// notifies you that money has landed — right now it just logs, which is
-// enough to get started but means you must check Vercel's logs to see
-// orders. See ORDER_STORAGE.md for a five-minute upgrade to a Google Sheet.
+// Confirmed payments are marked PAID in your order Sheet (ORDER_STORAGE.md)
+// and reported to Meta as a Purchase when the META_* variables are set.
+
+const { saveOrder, sendMetaPurchase } = require('./_lib');
 
 const XENDIT_CALLBACK_TOKEN = process.env.XENDIT_CALLBACK_TOKEN;
 
@@ -36,18 +36,18 @@ module.exports = async (req, res) => {
 
       console.log('PAID:', order);
 
-      // --- forward the confirmed order somewhere you'll actually see it ---
-      // Simplest option: a Google Apps Script "web app" URL that appends a
-      // row to a Sheet. Set ORDER_WEBHOOK_URL in your environment variables
-      // and uncomment this block. See ORDER_STORAGE.md for the 5-minute setup.
-      //
-      // if (process.env.ORDER_WEBHOOK_URL) {
-      //   await fetch(process.env.ORDER_WEBHOOK_URL, {
-      //     method: 'POST',
-      //     headers: { 'Content-Type': 'application/json' },
-      //     body: JSON.stringify(order)
-      //   });
-      // }
+      if (process.env.ORDER_WEBHOOK_URL) {
+        // If this throws we answer 500 and Xendit retries, so the payment isn't lost.
+        await saveOrder({ ...order, status: 'PAID' });
+      } else {
+        console.error('ORDER_WEBHOOK_URL is not set - this paid order is only in these logs.');
+      }
+
+      try {
+        await sendMetaPurchase({ orderId: order.externalId, amount: order.amount, email: order.payerEmail });
+      } catch (err) {
+        console.error('Meta Purchase event failed:', err.message); // never fail a real payment over ads
+      }
     } else {
       console.log('Webhook received, status:', event.status, event.external_id);
     }
