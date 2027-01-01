@@ -5,13 +5,21 @@ is confirmed, its row changes from `PENDING` to `PAID`. Only ship rows marked
 `PAID` or `COD - NEW`. Payments made in DOKU's test mode say `TEST - DO NOT SHIP`.
 
 1. Create a Google Sheet with this header row:
-   `Order ID | Status | Method | Boxes | Amount | Name | Phone | Email | Address | City | Province | Postcode | Note | Created | Paid at | Source`
+   `Order ID | Status | Method | Boxes | Amount | Name | Phone | Email | Address | City | Province | Postcode | Note | Created | Paid at | Source | Tracking no.`
+   (You fill in `Tracking no.` yourself. Don't reorder the other columns.)
 
 2. Go to **Extensions → Apps Script** and replace the code with:
 
    ```javascript
    const COLS = ['externalId','status','method','boxes','amount','name','phone','email',
                  'address','city','province','zip','note','createdAt','paidAt','source'];
+
+   // Text stays text, so 0812... keeps its 0 and nothing runs as a formula.
+   function cell(key, v) {
+     if (v === undefined || v === '') return '';
+     if (key === 'createdAt' || key === 'paidAt') return new Date(v);
+     return typeof v === 'string' ? "'" + v.replace(/^'/, '') : v;
+   }
 
    function doPost(e) {
      const lock = LockService.getScriptLock();
@@ -22,9 +30,9 @@ is confirmed, its row changes from `PENDING` to `PAID`. Only ship rows marked
        const ids = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).getValues().flat();
        const at = ids.indexOf(d.externalId);
        if (at > 0) {
-         COLS.forEach((c, i) => { if (d[c] !== undefined) sheet.getRange(at + 1, i + 1).setValue(d[c]); });
+         COLS.forEach((c, i) => { if (d[c] !== undefined) sheet.getRange(at + 1, i + 1).setValue(cell(c, d[c])); });
        } else {
-         sheet.appendRow(COLS.map(c => d[c] === undefined ? '' : d[c]));
+         sheet.appendRow(COLS.map(c => cell(c, d[c])));
        }
        SpreadsheetApp.flush();
        const email = at > 0 ? sheet.getRange(at + 1, COLS.indexOf('email') + 1).getValue() : d.email;
